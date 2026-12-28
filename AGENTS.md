@@ -65,3 +65,4 @@ Multi-label classification of cyberattack tweets, hierarchical by category level
 - Every Kaggle push (full, continuation or relaunch) needs the user's explicit go for that run; a fix approval is not a launch approval unless the user says so. Commits are authorized; `git push` is not.
 - When resuming an interrupted session, first check the real state: `git status`/`log`, Kaggle `status` of the relevant kernels, fetched `runs/kaggle/` outputs, leftover background processes and the pipeline run under `runs/sessions/` (or `claude-pipeline-tool path <run-id>`); summaries may be stale.
 - Report your own mistakes (e.g. a stalled loop, a wrong estimate) plainly with their cost, then the fix.
+- Before filing an issue, reproduce the defect in the way the project is really used and state what it affects; a true fact with no reachable failure or consequence is not a defect. Low priority or cosmetic issues are welcome if they are valid.
