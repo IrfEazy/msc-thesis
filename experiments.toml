@@ -218,7 +218,7 @@ COTOV_CSV = "{repo}/data/kaggle/anastasias-twitter-dataset/anastasia.csv"
 # EMBEDDERS = the shard) attach "msc-thesis-embeddings"; one assemble kernel per level attaches its shards
 # (CHECKPOINT_INPUTS) and writes the categoriser under {working}/models. The shards of a level share one checkpoint
 # identity (EMBEDDERS is not hashed). Sparse levels (hardware, operating systems, software) abort in the data cell
-# with a SPARSE LEVEL message if a fold has no labelset with >= 20 rows; see notebooks/rebuild.md.
+# with a SPARSE LEVEL message if a fold has no labelset with >= 20 rows; see notebooks/AGENTS.md.
 
 [[notebooks]]
 name = "categorisation general train glove50"
