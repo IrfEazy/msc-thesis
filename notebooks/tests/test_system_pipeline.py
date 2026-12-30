@@ -280,6 +280,36 @@ class Values(Base):
             sp.load_test_rows(s)
 
 
+class CorpusTexts(Base):
+    """The default provider (real artifacts) rejects a corpus whose raw texts changed."""
+    def test_changed_train_or_test_text_is_rejected(self):
+        from notebooks import embeddings as em
+        train = pd.DataFrame({"_id": ["t0", "t1"], "text": ["u", "v"]})
+        train.to_csv(self.tmp / "train.csv", index=False)
+        test = pd.read_csv(self.tmp / "test.csv")
+        ids, texts = [*train["_id"], *test["_id"]], [*train["text"], *test["text"]]
+        meta = {"corpus": "corpus", "embedder": {}, "fingerprint": {"kind": "file", "sha256": "e" * 64},
+                "texts_sha256": em.texts_sha256(ids, texts), "device": "n/a", "non_production": False}
+        X = np.stack([self.X.get(i, self.X["r0"]) for i in ids]).astype(np.float32)
+        em.write_artifact(self.tmp / "emb", em.artifact_name("corpus", "E"), ids, X, meta)
+        system = mock.Mock(fingerprints={"E": meta["fingerprint"]})
+
+        def run():   # artifact features for the corpus, stub features for cotov
+            def ff(_, s, corpus, row_ids, **kw):
+                if corpus == "cotov":
+                    return self.ff(_, s, corpus, row_ids, **kw)
+                return sp.features_for(system, s, corpus, row_ids, **kw)
+            s = sp.settings_from_env(self.env(), self.cfg)
+            return sp.run(s, self.cfg, features_factory=ff, log=lambda m: None)
+
+        self.assertEqual(run()["status"], "complete")
+        for path, frame in ((self.tmp / "train.csv", train), (self.tmp / "test.csv", test)):
+            frame.assign(text=["edited", *frame["text"][1:]]).to_csv(path, index=False)
+            with self.assertRaises(em.ArtifactMismatchError):
+                run()
+            frame.to_csv(path, index=False)
+
+
 class Smoke(Base):
     def test_smoke_writes_only_smoke_names(self):
         doc, s = self.run_(SYSTEM_SMOKE="1", SYSTEM_SMOKE_OUT_DIR=str(self.tmp / "smk"))
