@@ -7,11 +7,12 @@ from numpy.typing import ArrayLike
 from sklearn.base import BaseEstimator, ClassifierMixin
 
 from .LPClassifier import LPClassifier
+from ._base import MultilabelClassifierMixin
 from .functions import assess
 from .preconditions import check_same_rows, check_binary_matrices
 
 
-class RAkELClassifier(BaseEstimator, ClassifierMixin):
+class RAkELClassifier(MultilabelClassifierMixin, BaseEstimator):
     """Random k-Labelsets, disjoint-free variant RAkELo (Zhang & Zhou 2014,
     Fig. 6, Eq. 18-20): an ensemble of LP classifiers, each trained on a
     random k-labelset; label j is relevant when mu_j / tau_j > threshold,

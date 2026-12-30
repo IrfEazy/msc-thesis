@@ -2,12 +2,12 @@ import numpy
 from numpy.typing import ArrayLike
 from sklearn.base import BaseEstimator, ClassifierMixin, clone
 
-from ._base import resolve_estimator
+from ._base import MultilabelClassifierMixin, resolve_estimator
 from .functions import assess
 from .preconditions import check_same_rows, check_binary_matrices
 
 
-class LPClassifier(BaseEstimator, ClassifierMixin):
+class LPClassifier(MultilabelClassifierMixin, BaseEstimator):
     """Label Powerset: every distinct labelset becomes one class of a
     multi-class problem (Zhang & Zhou 2014, p.20, Eq. 15-17).
 

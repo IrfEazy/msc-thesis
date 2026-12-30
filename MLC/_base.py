@@ -12,6 +12,15 @@ from sklearn.base import BaseEstimator, ClassifierMixin, clone
 from sklearn.linear_model import LogisticRegression
 
 
+class MultilabelClassifierMixin(ClassifierMixin):
+    """ClassifierMixin plus the ``classes_`` that scikit-learn scorers read
+    from any classifier. A property, so that older pickles have it too."""
+
+    @property
+    def classes_(self):
+        return numpy.tile([0, 1], (self.n_labels_, 1))  # one [0, 1] row per label
+
+
 def resolve_estimator(est):
     """Return ``est`` unchanged, or a fresh ``LogisticRegression(max_iter=1000)``
     when ``est`` is None. A new instance is built on every call, so no default

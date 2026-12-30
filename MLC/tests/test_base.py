@@ -1,9 +1,12 @@
 import unittest
 
 import numpy
+from sklearn.base import is_classifier
 from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import cross_val_predict, cross_val_score
 from sklearn.svm import LinearSVC
 
+import MLC
 from MLC._base import (
     ConstantBinaryClassifier,
     binary_predict,
@@ -16,6 +19,23 @@ from MLC.tests.common import make_data
 
 
 class HelperTests(unittest.TestCase):
+    def test_exported_classes_are_classifiers(self):
+        self.assertEqual(len(MLC.__all__), 9)
+        for name in MLC.__all__:
+            with self.subTest(name):
+                self.assertTrue(is_classifier(getattr(MLC, name)()))
+
+    def test_sklearn_scorers(self):
+        # classifiers must expose classes_; two labels must not be read as one binary target
+        X, Y = make_data(0, n_classes=2)
+        for name in MLC.__all__:
+            for scoring in ("f1_macro", "roc_auc"):
+                with self.subTest(name, scoring=scoring):
+                    cross_val_score(getattr(MLC, name)(), X, Y, cv=2, scoring=scoring, error_score="raise")
+            with self.subTest(name, method="predict_proba"):
+                P = cross_val_predict(getattr(MLC, name)(), X, Y, cv=2, method="predict_proba")
+                self.assertEqual(P.shape, Y.shape)
+
     def test_resolve_estimator(self):
         a, b = resolve_estimator(None), resolve_estimator(None)
         self.assertIsNot(a, b)

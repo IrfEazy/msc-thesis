@@ -2,12 +2,12 @@ import numpy
 from numpy.typing import ArrayLike
 from sklearn.base import BaseEstimator, ClassifierMixin
 
-from ._base import binary_predict, fit_binary, positive_score, resolve_estimator
+from ._base import MultilabelClassifierMixin, binary_predict, fit_binary, positive_score, resolve_estimator
 from .functions import assess
 from .preconditions import check_same_rows, check_binary_matrices
 
 
-class CLRClassifier(BaseEstimator, ClassifierMixin):
+class CLRClassifier(MultilabelClassifierMixin, BaseEstimator):
     """Calibrated Label Ranking (Zhang & Zhou 2014, Fig. 5, Eq. 9-14).
 
     Pairwise models g_jk (j < k) are trained only on the rows where exactly

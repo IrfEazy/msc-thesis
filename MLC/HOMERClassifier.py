@@ -3,7 +3,7 @@ from numpy.typing import ArrayLike
 from scipy.optimize import linear_sum_assignment
 from sklearn.base import BaseEstimator, ClassifierMixin
 
-from ._base import fit_binary, positive_score, require_probability, resolve_estimator
+from ._base import MultilabelClassifierMixin, fit_binary, positive_score, require_probability, resolve_estimator
 from .functions import assess
 from .preconditions import check_same_rows, check_binary_matrices
 
@@ -31,7 +31,7 @@ class Node:
         self.is_leaf = False
 
 
-class HOMERClassifier(BaseEstimator, ClassifierMixin):
+class HOMERClassifier(MultilabelClassifierMixin, BaseEstimator):
     """HOMER: hierarchy of multi-label learners (Tsoumakas et al. 2008).
 
     The label set is split recursively into ``n_clusters`` groups by balanced
