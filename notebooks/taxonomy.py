@@ -138,9 +138,7 @@ def _tax(taxonomy: Optional[Taxonomy]) -> Taxonomy:
     return default_taxonomy() if taxonomy is None else taxonomy
 
 
-# Watson parsing: same semantics as notebooks.utils construct_hierarchy and
-# flatten_dict_keys (re-implemented here so this module does not import nltk and
-# sentence-transformers).
+# Watson parsing: category paths -> hierarchy tree -> flat list of node names.
 
 
 def _construct_hierarchy(categories: List[Dict]) -> Dict:

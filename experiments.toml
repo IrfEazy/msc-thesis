@@ -31,13 +31,9 @@ max_gpu_sessions = 2  # push waits until fewer manifest kernels (any invocation)
 max_cpu_sessions = 5  # local safety limit (not a Kaggle quota): same wait and session-limit retry as max_gpu_sessions, for CPU kernels
 session_wait_timeout_minutes = 720  # push exits non-zero (never pushes) when no session slot frees within this time
 gpu_poll_interval = 60  # seconds between status polls while waiting
-# Commands (argv lists) the bootstrap runs after setup and before the notebook; {python} = the kernel interpreter.
-# Notebooks never download NLTK data themselves and the Kaggle image lacks it.
-# The NLTK command exits non-zero if any package download fails (python -m nltk.downloader exits 0 regardless), so the bootstrap fails fast.
-setup_commands = [["{python}", "-c", "import nltk, sys; pkgs = sys.argv[1:]; failed = [p for p in pkgs if not nltk.download(p, quiet=True)]; sys.exit(f'nltk download failed: {failed}' if failed else 0)", "punkt", "punkt_tab", "wordnet", "omw-1.4", "stopwords", "averaged_perceptron_tagger", "averaged_perceptron_tagger_eng", "universal_tagset"]]
 dataset_ready_timeout = 900  # seconds to wait for each pushed dataset to become ready
 # Repo paths copied into the code dataset (directories: only *.py files).
-code_paths = ["utils.py", "preprocess_functions.py", "device.py", "MLC", "notebooks/utils.py", "notebooks/checkpoints.py", "notebooks/textprep.py", "notebooks/taxonomy.py", "notebooks/taxonomy.toml", "notebooks/splits.py", "notebooks/embeddings.py", "notebooks/embedders.toml", "notebooks/filtering.py", "notebooks/filter.toml", "notebooks/categorisation.py", "notebooks/categorisation.toml", "notebooks/system.py", "notebooks/system_eval.py", "notebooks/system_pipeline.py", "notebooks/system.toml", "requirements-kaggle.txt"]
+code_paths = ["device.py", "MLC", "notebooks/checkpoints.py", "notebooks/textprep.py", "notebooks/taxonomy.py", "notebooks/taxonomy.toml", "notebooks/splits.py", "notebooks/embeddings.py", "notebooks/embedders.toml", "notebooks/filtering.py", "notebooks/filter.toml", "notebooks/categorisation.py", "notebooks/categorisation.toml", "notebooks/system.py", "notebooks/system_eval.py", "notebooks/system_pipeline.py", "notebooks/system.toml", "requirements-kaggle.txt"]
 # Copied into the data dataset.
 data = [
   # Deterministic outputs of `run_notebooks.py --only 'Train-Test split' --out runs/splits`.
@@ -149,69 +145,6 @@ accelerator = "none"
 internet = true
 cwd = "{repo}"
 outputs_dirs = ["embeddings"]
-
-[[notebooks]]
-name = "MultiLabelClassification"
-path = "notebooks/MultiLabelClassification.ipynb"
-target = "local"
-cwd = "{repo}"
-inputs = ["data/tweets-dataset-for-cyberattack-detection/sub_tweets_train.pkl"]
-notes = "inputs lost (human, 2026-10-29)"
-blocked = "inputs lost (human, 2026-10-29)"
-
-[[notebooks]]
-name = "MultiLabelClassificationComputer"
-path = "notebooks/MultiLabelClassificationComputer.ipynb"
-target = "local"
-cwd = "{repo}"
-inputs = ["data/tweets-dataset-for-cyberattack-detection/tweets_train.csv"]
-notes = "inputs lost (human, 2026-10-29)"
-blocked = "inputs lost (human, 2026-10-29)"
-
-[[notebooks]]
-name = "MultiLabelClassificationComputerNetworking"
-path = "notebooks/MultiLabelClassificationComputerNetworking.ipynb"
-target = "local"
-cwd = "{repo}"
-inputs = ["data/tweets-dataset-for-cyberattack-detection/tweets_train.csv"]
-notes = "inputs lost (human, 2026-10-29)"
-blocked = "inputs lost (human, 2026-10-29)"
-
-[[notebooks]]
-name = "MultiLabelClassificationComputerSecurity"
-path = "notebooks/MultiLabelClassificationComputerSecurity.ipynb"
-target = "local"
-cwd = "{repo}"
-inputs = ["data/tweets-dataset-for-cyberattack-detection/tweets_train.csv"]
-notes = "inputs lost (human, 2026-10-29)"
-blocked = "inputs lost (human, 2026-10-29)"
-
-[[notebooks]]
-name = "MultiLabelClassificationHardware"
-path = "notebooks/MultiLabelClassificationHardware.ipynb"
-target = "local"
-cwd = "{repo}"
-inputs = ["data/tweets-dataset-for-cyberattack-detection/tweets_train.csv"]
-notes = "inputs lost (human, 2026-10-29)"
-blocked = "inputs lost (human, 2026-10-29)"
-
-[[notebooks]]
-name = "MultiLabelClassificationOperatingSystems"
-path = "notebooks/MultiLabelClassificationOperatingSystems.ipynb"
-target = "local"
-cwd = "{repo}"
-inputs = ["data/tweets-dataset-for-cyberattack-detection/tweets_train.csv"]
-notes = "inputs lost (human, 2026-10-29)"
-blocked = "inputs lost (human, 2026-10-29)"
-
-[[notebooks]]
-name = "MultiLabelClassificationSoftware"
-path = "notebooks/MultiLabelClassificationSoftware.ipynb"
-target = "local"
-cwd = "{repo}"
-inputs = ["data/tweets-dataset-for-cyberattack-detection/tweets_train.csv"]
-notes = "inputs lost (human, 2026-10-29)"
-blocked = "inputs lost (human, 2026-10-29)"
 
 # Relevance filter (notebooks/filter.ipynb, config notebooks/filter.toml): reads only the shared split and the embedding
 # artifacts of the "Embeddings" kernel; a CPU kernel with trial/candidate checkpoints (CHECKPOINT_DIR in outputs_dirs).
@@ -1605,10 +1538,3 @@ accelerator = "none"
 internet = true
 cwd = "{repo}"
 outputs_dirs = ["system"]
-
-[[notebooks]]
-name = "MultiLabelClassificationSMOTE"
-path = "notebooks/MultiLabelClassificationSMOTE.ipynb"
-target = "local"
-cwd = "{repo}"
-blocked = "legacy: needs utils.MultiLabelClassifier removed in 04ce252"

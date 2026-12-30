@@ -1,10 +1,9 @@
 # Notebooks
 
 ## Pipeline order (inferred from names and imports)
-- "base" here means `MultiLabelClassification.ipynb`.
 - Rebuilt pipeline: `Train-Test split` -> `Embeddings` -> `filter` -> Two-Step (`categorisation`, one notebook, five levels) / One-Step (the same notebook, level `one step`; `MLC_Notebook.ipynb` was superseded and deleted, history in git) -> `SystemLabelAssignment` (locked system evaluation); status and remaining work in `rebuild.md`.
-- Original group-3 order: `filter` -> `Train-Test split` -> `MultiLabelClassification<Level>` per hierarchy level (base, Computer, ComputerNetworking, ComputerSecurity, Hardware, OperatingSystems, Software, SMOTE variant) -> `SystemLabelAssignment`.
 - `categorisation` is built on the `MLC` package.
+- The legacy `MultiLabelClassification*` notebooks and the modules only they used were deleted; they are in git history (last commit 791d9dfadd6e8810cf25973f3262d34bfafc7a1e).
 
 ## Shared pipeline library (leakage-free rebuild)
 - Every notebook and the System must use these modules (pure; no nltk or embedder imports; tests in `notebooks/tests`), not their own cleaning, label mapping or splitting:
@@ -14,12 +13,11 @@
   - `embeddings.py` + `embedders.toml` (embedder names, kinds, dims, env var names, encode options, parity tolerances; paths and hub ids come from the env): `embed(texts, embedder)` applies `preprocess_text` itself (callers pass raw text) and returns finite float32; GloVe = sum of lowercased-token vectors (OOV ignored, no known token -> zero vector). `Embeddings.ipynb` writes one immutable artifact per corpus (`corpus`, `cotov`) and embedder into `EMBEDDINGS_DIR` (`<corpus>__<embedder>.npy` + `.json`; rows keyed by row id, no labels or split). Contract for consumers: `load_artifact(dir, name, expected_row_ids=..., expected_fingerprint=...)` (verifies sha256s, shape/dtype/finite, TEXTPREP_VERSION; fails closed on any mismatch, on an `unresolved` fingerprint unless `allow_unresolved`, and on NON-PRODUCTION smoke artifacts unless `allow_non_production`), then `select(ids)` in the requested order (a missing id raises); join by row id, never fit anything on test rows, fit scalers per fold. Re-embed new text with the same `embed` and embedder fingerprint. Env: `EMBEDDINGS_DIR`, `EMBEDDERS` (subset), `EMBED_SAMPLE_ROWS` (smoke), `COTOV_CSV` (no id column: ids are `cotov-<csv row position>`, English rows only), `SPLIT_MANIFEST_SHA256` (pinned). Kaggle: CPU kernel `msc-thesis-embeddings` (output dir `embeddings`); downstream kernels attach it and set `EMBEDDINGS_DIR={input:msc-thesis-embeddings}/embeddings`.
 
 ## Imports
-- `Train-Test split`: `notebooks.utils`; `filter`: `notebooks.filtering` (+ `filter.toml`), `splits`, `taxonomy`, `embeddings`, `checkpoints`, `device`; `categorisation`: `notebooks.categorisation` (+ `categorisation.toml`), `splits`, `taxonomy`, `embeddings`, `checkpoints` and `MLC` (via the dotted class paths in the toml).
-- `SystemLabelAssignment`: `notebooks.system_pipeline` (+ `system.toml`), which uses `system`, `system_eval`, `splits`, `taxonomy`, `embeddings`, `filtering`, `categorisation`; no root `utils`/`preprocess_functions`.
-- `MultiLabelClassification*`: root `utils` and `preprocess_functions` (SMOTE variant: `utils` only).
+- `Train-Test split`: `splits`, `taxonomy`; `filter`: `notebooks.filtering` (+ `filter.toml`), `splits`, `taxonomy`, `embeddings`, `checkpoints`, `device`; `categorisation`: `notebooks.categorisation` (+ `categorisation.toml`), `splits`, `taxonomy`, `embeddings`, `checkpoints` and `MLC` (via the dotted class paths in the toml).
+- `SystemLabelAssignment`: `notebooks.system_pipeline` (+ `system.toml`), which uses `system`, `system_eval`, `splits`, `taxonomy`, `embeddings`, `filtering`, `categorisation`.
 
 ## Environment variables
-- `filter`, `categorisation`, `SystemLabelAssignment`, `Train-Test split`, `Embeddings` read env vars (`load_dotenv()`, then `os.chdir(ROOT)`); values are in the local `.env` (see root `AGENTS.md`). The other notebooks use hard-coded or relative paths.
+- `filter`, `categorisation`, `SystemLabelAssignment`, `Train-Test split`, `Embeddings` read env vars (`load_dotenv()`, then `os.chdir(ROOT)`); values are in the local `.env` (see root `AGENTS.md`).
 - Names seen: `ROOT`, `RANDOM_STATE`, `TEST_SIZE`, `TWEETS_CSV`, `SPLIT_MANIFEST_CSV`, `SPLIT_TRAIN_CSV`, `SPLIT_TEST_CSV`, `SPLIT_ALLOW_OTHER_SEED`, `TEMP_CATEGORIES_TRAIN_CSV`, `TEMP_CATEGORIES_TEST_CSV`, `ONE_STEP_CATEGORIES_TRAIN_CSV`, `ONE_STEP_CATEGORIES_TEST_CSV`, `COTOV_CSV`, `SPLIT_MANIFEST_SHA256`, `EMBEDDINGS_DIR`, `EMBEDDERS`, `EMBED_SAMPLE_ROWS`, `FILTERS_PERFORMANCES_CSV`, `OPTIMAL_FILTER_PICKLE`, `OVERWRITE`, `FILTER_SMOKE`, `FILTER_SMOKE_OUT_DIR`, `FILTER_ALLOW_NO_COTOV`, `FILTER_PICKLE`, `CATEGORISER_{GENERAL,COMPUTER_SECURITY,HARDWARE,OPERATING_SYSTEMS,SOFTWARE,ONE_STEP}` (names set in `system.toml` `[levels]`), `SYSTEM_SMOKE`, `SYSTEM_SMOKE_OUT_DIR`, `SYSTEM_OUT_DIR`, `SYSTEM_ALLOW_NO_COTOV`, `CATEGORISATION_LEVEL`, `STAGE`, `CATEGORISATION_SMOKE`, `CATEGORISATION_SMOKE_OUT_DIR`, `CATEGORISATION_OUT_DIR`, `ALLOW_UNRESOLVED_EMBEDDERS`, `MODELS_DIR`, `MAPPINGS_DIR`, embedder paths (`SBERT_PATH`, `ATTACK_BERT_PATH`, `DISTILROBERTA_PATH`, `GLOVE_6B_{50,100,200,300}D_PATH`).
 - `Train-Test split`: builds the single frozen grouped split with `splits.build_split` (seed `RANDOM_STATE` must be 42 and `TEST_SIZE` 0.2; other values fail unless `SPLIT_ALLOW_OTHER_SEED=1`, tests only). Writes `SPLIT_MANIFEST_CSV` (+ `.json` sidecar), `SPLIT_TRAIN_CSV` and `SPLIT_TEST_CSV` (all corpus columns plus `group`, `inner_fold`; sorted by `_id`; no index). It re-reads the files, runs `verify_manifest`, checks the CSVs against the manifest, prints the manifest sha256 to pin downstream, and prints thesis descriptives (group stats, conflicting-label groups, `balance_report` by label). It no longer writes `filter_*`/`categories_*`; labels come from `taxonomy.py`, not from this notebook.
 - `filter` (leakage-free rebuild; logic `filtering.py`, tests `tests/test_filtering.py`, project values `filter.toml`: embedders, families, search spaces, `max_evals`, smoke overrides):
@@ -46,7 +44,6 @@
   - Sparse levels: a fold without any labelset of >= `min_labelset_count` rows aborts the level in the data cell with a `SPARSE LEVEL` error (fail closed; hardware, operating systems and software may hit this).
   - Smoke: `CATEGORISATION_SMOKE=1` (runner entries `categorisation smoke` = general, `categorisation smoke computer security`, `categorisation smoke hardware`, `categorisation smoke operating systems`, `categorisation smoke software`) uses `[smoke]`, is NON-PRODUCTION, writes only under `CATEGORISATION_SMOKE_OUT_DIR` and refuses production output names.
 
-
 ## Staged, checkpointed runs (`categorisation`)
 - `MLC_Notebook` was superseded by categorisation level `one step` and deleted; its history is in git and `kaggle-runs.md`.
 - Stage env: `STAGE` (`categorisation`) = `train`, `assemble` or `all` (default; `all` trains then assembles in one session). Production runs use no other overrides.
@@ -60,13 +57,10 @@
 - Kaggle: `experiments.toml` declares CPU kernels per stage (`categorisation`, slugs `msc-thesis-cat-<level>-train-<shard>` / `-assemble`, level `one step` uses slug base `msc-thesis-cat-onestep`: general and one step one shard per embedder, computer security GloVe and transformers shards, hardware, operating systems and software one shard each; general also has `-train2-<shard>` and one step `-train2-<shard>`/`-train3-<shard>` continuation shards (distilroberta, sbert, attackbert), which their assembles list too; every assemble chains its shards, all chain `msc-thesis-embeddings`). Operating them: `scripts/AGENTS.md`.
 
 ## Recorded Python versions (`language_info.version`)
-- 3.10.14: `MultiLabelClassification*`; 3.11.13: `filter`; 3.13.2: `Train-Test split`; the `SystemLabelAssignment` kernel metadata (2.7.6) is stale.
+- 3.11.13: `filter`; 3.13.2: `Train-Test split`; the `SystemLabelAssignment` kernel metadata (2.7.6) is stale.
 
 ## Device selection
-- `filter` and `MultiLabelClassification*` (except SMOTE) pass `device=select_device()` (root `device.py`, env `COMPUTE_DEVICE`: auto, cpu or cuda) to every active `XGBClassifier`.
-
-## Legacy notebook
-- `MultiLabelClassificationSMOTE.ipynb` is legacy and does not run: it imports `MultiLabelClassifier` and SMOTE helpers from `utils`, which were deliberately removed in commit 04ce252. They are recoverable from `04ce252^`, which also needed `bayes_opt`.
+- `filter` passes `device=select_device()` (root `device.py`, env `COMPUTE_DEVICE`: auto, cpu or cuda) to every active `XGBClassifier`.
 
 ## Notebook behaviour
 - Kaggle run history and results: `kaggle-runs.md`.
@@ -74,6 +68,5 @@
 ## Editing
 - Kaggle kernels are generated by `scripts/kaggle_bundle.py` (bootstrap cell + unchanged source cells); never edit source notebooks for Kaggle.
 - Edit source cells only; do not rewrite outputs or metadata unless asked.
-- The Cotov (NistPosts) dataset (`data/anastasia.csv`, by Anastasia Cotov) is not in the repo: the "Performance over Cotov's Dataset" section of `filter.ipynb` and the Cotov block of `SystemLabelAssignment` (via `system_pipeline`) print a `BLOCKED:` line when Cotov is unavailable and an override is set; `scripts/run_notebooks.py` reports the legacy sections as blocked. The Kaggle `filter` run reads the labels from the attached dataset `irfancela/anastasias-twitter-dataset` (`COTOV_CSV` in `experiments.toml`); the local `filter smoke` entry points at `data/kaggle/anastasias-twitter-dataset/anastasia.csv` when present.
-- Group-3 inputs are lost: the human declared them lost on 2026-10-29 (`experiments.toml`); on 2026-11-01 the human added that they and the original models may be on another machine, not retrievable here. Missing: `sub_tweets_train.pkl` in `data/tweets-dataset-for-cyberattack-detection/` (`MultiLabelClassification.ipynb`, whose `models/general.pkl` dump at cell 101 is commented out) and `tweets_train.csv` (the other `MultiLabelClassification*` notebooks, including `MultiLabelClassificationComputerSecurity.ipynb`, which writes `models/fine_grained_computer_security.pkl`). `SystemLabelAssignment.ipynb` no longer needs them: it was rewritten to use the rebuilt deployed models (see its section above).
+- The Cotov (NistPosts) dataset (`data/anastasia.csv`, by Anastasia Cotov) is not in the repo: the "Performance over Cotov's Dataset" section of `filter.ipynb` and the Cotov block of `SystemLabelAssignment` (via `system_pipeline`) print a `BLOCKED:` line when Cotov is unavailable and an override is set; `scripts/run_notebooks.py` reports such a run as `passed-with-blocked`. The Kaggle `filter` run reads the labels from the attached dataset `irfancela/anastasias-twitter-dataset` (`COTOV_CSV` in `experiments.toml`); the local `filter smoke` entry points at `data/kaggle/anastasias-twitter-dataset/anastasia.csv` when present.
 - `experiments.toml` (repo root) declares per-notebook targets (local vs Kaggle) and run settings.
