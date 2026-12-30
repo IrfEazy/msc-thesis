@@ -24,7 +24,7 @@ Scikit-learn style multi-label classifiers. `setup.py` declares numpy, scikit-le
 - Pickles produced before the corrections to this package are incompatible (attributes and defaults changed); refit.
 
 ## Shared pieces
-- `_base.py`: `resolve_estimator`; `ConstantBinaryClassifier` (stands in when a target has one class); `fit_binary` (clone and fit, or constant); `positive_score` (class-1 `predict_proba`, else `decision_function`, else `predict`); `binary_predict` (score > 0.5, else `predict == 1`).
+- `_base.py`: `resolve_estimator`; `ConstantBinaryClassifier` (stands in when a target has one class); `fit_binary` (clone and fit, or constant); `positive_score` (class-1 `predict_proba`, else `decision_function`, else `predict`); `binary_predict` (score > 0.5, else `predict == 1`); `require_probability` (HOMER and CDN use the score as a probability, so their `fit` raises `TypeError` for a base with `decision_function` but no `predict_proba`).
 - `preconditions.py`: decorators `check_binary_matrices`, `check_same_columns`, `check_same_rows`; each takes parameter names and raises `ValueError`.
 - `functions.assess(Y, Y_pred, Y_score=None)` returns a dict with keys `accuracy` (subset accuracy), `hamming_loss`, `report`. `report` is `classification_report` output (`zero_division=0`) plus an `auc` entry per average and per label. AUC uses `Y_score` (falls back to the hard `Y_pred`, which is degenerate). A label with a single true class has AUC NaN; macro and weighted AUC average over the labels with a defined AUC.
 

@@ -2,7 +2,7 @@ import numpy
 from numpy.typing import ArrayLike
 from sklearn.base import BaseEstimator, ClassifierMixin
 
-from ._base import fit_binary, positive_score, resolve_estimator
+from ._base import fit_binary, positive_score, require_probability, resolve_estimator
 from .functions import assess
 from .preconditions import check_same_rows, check_binary_matrices
 
@@ -82,7 +82,9 @@ class CDNClassifier(BaseEstimator, ClassifierMixin):
         Y = numpy.asarray(Y)
         template = resolve_estimator(self.base_estimator)
         self.estimators_ = [
-            fit_binary(template, numpy.hstack((X, numpy.delete(Y, j, axis=1))), Y[:, j])
+            require_probability(
+                fit_binary(template, numpy.hstack((X, numpy.delete(Y, j, axis=1))), Y[:, j])
+            )
             for j in range(Y.shape[1])
         ]
         self.n_labels_ = Y.shape[1]

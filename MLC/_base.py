@@ -84,6 +84,17 @@ def positive_score(est, X: ArrayLike) -> numpy.ndarray:
     return numpy.asarray(est.predict(X), dtype=float)
 
 
+def require_probability(est):
+    """Return ``est``; raise TypeError if its ``positive_score`` would be a raw
+    ``decision_function`` margin, for callers that need a score in [0, 1]."""
+    if hasattr(est, "decision_function") and not hasattr(est, "predict_proba"):
+        raise TypeError(
+            f"{type(est).__name__} has decision_function but no predict_proba; "
+            "this classifier needs probabilities (e.g. wrap it in CalibratedClassifierCV)."
+        )
+    return est
+
+
 def binary_predict(est, X: ArrayLike) -> numpy.ndarray:
     """0/1 prediction of a fitted binary estimator, shape (n,).
 

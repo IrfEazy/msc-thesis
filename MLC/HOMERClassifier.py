@@ -3,7 +3,7 @@ from numpy.typing import ArrayLike
 from scipy.optimize import linear_sum_assignment
 from sklearn.base import BaseEstimator, ClassifierMixin
 
-from ._base import fit_binary, positive_score, resolve_estimator
+from ._base import fit_binary, positive_score, require_probability, resolve_estimator
 from .functions import assess
 from .preconditions import check_same_rows, check_binary_matrices
 
@@ -163,7 +163,7 @@ class HOMERClassifier(BaseEstimator, ClassifierMixin):
             groups = self._split_labels(Y, label_indices, rng)
         for group in groups:
             mu = Y_sub[:, group].any(axis=1).astype(int)
-            node.models.append(fit_binary(template, X_sub, mu))
+            node.models.append(require_probability(fit_binary(template, X_sub, mu)))
             node.children.append(self._build_tree(X, Y, group, template, rng))
         return node
 

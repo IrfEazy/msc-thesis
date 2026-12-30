@@ -3,6 +3,7 @@ import unittest
 import numpy
 from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.linear_model import LogisticRegression
+from sklearn.svm import LinearSVC
 
 from MLC.HOMERClassifier import HOMERClassifier
 from MLC.tests.common import check_contract, make_data
@@ -161,6 +162,11 @@ class HOMERTests(unittest.TestCase):
         self.assertEqual(P.shape, Y.shape)
         numpy.testing.assert_array_equal(clf.predict(X), (P >= 0.5).astype(int))
         self.assertEqual(set(clf.evaluate(X, Y)), {"accuracy", "hamming_loss", "report"})
+
+    def test_margin_only_base_is_rejected(self):
+        X, Y = make_data(0)
+        with self.assertRaisesRegex(TypeError, "predict_proba"):
+            HOMERClassifier(LinearSVC()).fit(X, Y)
 
 
 if __name__ == "__main__":
