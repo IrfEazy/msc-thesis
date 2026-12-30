@@ -29,7 +29,7 @@ Scikit-learn style multi-label classifiers. `setup.py` declares numpy, scikit-le
 - `functions.assess(Y, Y_pred, Y_score=None)` returns a dict with keys `accuracy` (subset accuracy), `hamming_loss`, `report`. `report` is `classification_report` output (`zero_division=0`) plus an `auc` entry per average and per label. AUC uses `Y_score` (falls back to the hard `Y_pred`, which is degenerate). A label with a single true class has AUC NaN; macro and weighted AUC average over the labels with a defined AUC.
 
 ## Tests
-- `MLC/tests/` (unittest; `common.py` has `make_data`, `RecordingEstimator`, `check_contract`). Run from the repo root: `uv run python -m unittest discover -s MLC/tests -t .`. Use `OMP_NUM_THREADS=1` on a loaded machine.
+- `MLC/tests/` (unittest; `common.py` has `make_data`, `RecordingEstimator`, `check_contract`). Run from the repo root: `OMP_NUM_THREADS=1 uv run python -m unittest discover -s MLC/tests -t .`. `OMP_NUM_THREADS=1` is much faster because BLAS threads oversubscribe small fits. CI runs it in `.github/workflows/tests.yml`.
 
 ## Adding a classifier
 - Create `<Name>Classifier.py` following the interface above, using the `_base.py` helpers.
