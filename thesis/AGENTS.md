@@ -1,6 +1,6 @@
 # MSc thesis (LaTeX)
 
-LaTeX source of the MSc thesis, written with the PoliMi3i class.
+LaTeX source of the MSc thesis, written with the PoliMi3i class. The thesis was submitted in March 2025; changes here update it after submission.
 
 ## Structure
 - `Thesis.tex` - main file (`\documentclass` `Configuration_Files/PoliMi3i_thesis`, `\input` `Configuration_Files/config`, chapters via `\include`, `\bibliography{Thesis_bibliography}`).
@@ -14,7 +14,7 @@ From the repo root (no shell-escape):
 
     latexmk -cd -pdf -interaction=nonstopmode -halt-on-error thesis/Thesis.tex
 
-- A clean clone needs `epstopdf` (TeX Live) to convert the `.eps` logos during the build.
+- The class uses `Images/raggiera_polimi.pdf` and `Images/02_ING_IND_INFORMAZIONE_COL_POSITIVO.pdf`, so the build needs no `epstopdf`; the `.eps` files are kept as their source. Regenerate one, from `thesis/Images/`, at the integer size `W` `H` of its `%%BoundingBox` with `gs -q -dBATCH -dNOPAUSE -dSAFER -sDEVICE=pdfwrite -dFIXEDMEDIA -dDEVICEWIDTHPOINTS=W -dDEVICEHEIGHTPOINTS=H -o NAME.pdf NAME.eps`.
 - The PDF and LaTeX auxiliary files are written next to the sources and are gitignored (`thesis/.gitignore`); do not commit them.
 - Results and statistics quoted in `Implementation_and_results.tex` must stay aligned with the experiment outputs produced by `notebooks/` and `MLC/` (written under `runs/` by local runs and fetched to `runs/kaggle/<slug>/` from Kaggle; both gitignored).
 - The thesis reports only the final logic, methodology and the latest valid experiments (`notebooks/rebuild.md`). Do not document that the pipeline or results changed, and do not version experiments in the text.
