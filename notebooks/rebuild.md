@@ -1,6 +1,6 @@
-# Leakage-free rebuild: decisions, status, remaining work
+# Leakage-free rebuild: decisions and status
 
-Goal set by the human (2026-11-01): recreate the system exactly as the thesis methodology describes, with correct code, so that the best system and its statistics are valid. Every split, preprocessing, leakage and evaluation problem is fixed in code before anything runs. Keep this file current: update the status when a stage lands and drop items once done.
+Goal set by the human (2026-11-01): recreate the system exactly as the thesis methodology describes, with correct code, so that the best system and its statistics are valid. Every split, preprocessing, leakage and evaluation problem is fixed in code before anything runs. Keep this file current: update the status when a stage lands.
 
 ## Decisions fixed with the human (do not re-litigate)
 - One shared grouped split for every stage (approved 2026-11-01): copies of the same tweet (same `group_key`, truncated copies merged by prefix) are always on the same side. Seed 42 and test size 0.2 were fixed before any result; `min_prefix` 40. Manifest sha256 `9f8b62852c14bccca294ea4c3bf1b5c554bb5272e2b066ba3d103d77041d76a0` (21,368 rows, 14,147 groups, train 17,097 / test 4,271; zero group overlap with Cotov).
@@ -22,5 +22,3 @@ Goal set by the human (2026-11-01): recreate the system exactly as the thesis me
 - System (`SystemLabelAssignment`: `system.py`, `system_eval.py`, `system_pipeline.py`, `system.toml`; details `notebooks/AGENTS.md`): Kaggle `msc-thesis-system` COMPLETE 2026-11-10 (code e1f34f8), locked Two-Step vs One-Step evaluation with paired group-bootstrap CIs. Results in `kaggle-runs.md`.
 - Kaggle data dataset (2026-11-10): no longer carries the legacy `filter_*`/`categories_*` files (older Kaggle versions keep them; local `data/tweets-dataset` untouched).
 - Thesis rewritten from the valid runs only (methodology, results with selection diagnostics in Appendix A, introduction, conclusions, abstracts; commits 73d7879, 2a24b13, 4f7211a).
-
-## Remaining, in order (each: work package, verify, review, commit, smoke, cost statement, full run)

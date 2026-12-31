@@ -8,13 +8,13 @@ Multi-label classification of cyberattack tweets, hierarchical by category level
 - `device.py` - XGBoost device selection.
 - `scripts/` - `run_notebooks.py` (notebook runner), `kaggle_bundle.py` (Kaggle bundles), `export_kaggle_requirements.py` (writes `requirements-kaggle.txt`), `thesis_figures.py` (thesis distribution figures); operating Kaggle runs: `scripts/AGENTS.md`.
 - `thesis/` - LaTeX thesis sources (see `thesis/AGENTS.md`).
-- `data/` - datasets (local only).
+- `data/` - two tracked dataset zips; extracted data is local only (see `README.md`).
 - `runs/` (gitignored) - runner outputs (`runs/<UTC timestamp>/`), fetched Kaggle outputs (`runs/kaggle/<slug>/`), and per-session working artifacts (`runs/sessions/<date>-<topic>/` with a `README.md`: pipeline-run copies, loop logs, timing scripts). Put every task artifact there, never only in a scratchpad or `/tmp`.
 
 ## Local-only paths
-- Gitignored: `data/`, `models/`, `mappings/`, `embedders/`, `img/`, `docs/`, `.env`, `.conda/`. Do not expect them in a clone.
+- Gitignored: `data/` (except the two tracked zips), `models/`, `mappings/`, `embedders/`, `img/`, `docs/`, `.env`, `.conda/`. Do not expect them in a clone.
 - A new worktree lacks these and `runs/`: symlink the needed inputs from the main work tree (e.g. `runs/splits/data` for `kaggle_bundle.py build`) and never write through the link.
-- Some notebooks read data, model and embedder paths from the untracked `.env` via `python-dotenv` (details in `notebooks/AGENTS.md`); others hard-code them. Never print or commit `.env`.
+- Some notebooks read data, model and embedder paths from the untracked `.env` via `python-dotenv` (details in `notebooks/AGENTS.md`). Never print or commit `.env`.
 
 ## Environment
 - Managed with uv (`pyproject.toml`, `uv.lock`, `.python-version` 3.12; `.venv` is ignored). Set up with `uv sync`, run with `uv run ...` (e.g. `uv run jupyter nbconvert --to notebook --execute <nb>.ipynb`), add packages with `uv add` (`uv add --dev` for tooling). `MLC` is not installed as a package; its own dependencies are in `MLC/AGENTS.md`.
@@ -46,7 +46,7 @@ Multi-label classification of cyberattack tweets, hierarchical by category level
 - Operating runs (quota, waiting, fetching, reading logs, durations): `scripts/AGENTS.md`; run history: `notebooks/kaggle-runs.md`.
 
 ## Experiment validity (binding)
-- The thesis results come only from the leakage-free rebuild: one shared grouped split, shared preprocessing, taxonomy and embedding artifacts, selection and tuning on train inner folds only, a single test evaluation with group-bootstrap CIs. Decisions, status and remaining work: `notebooks/rebuild.md`.
+- The thesis results come only from the leakage-free rebuild: one shared grouped split, shared preprocessing, taxonomy and embedding artifacts, selection and tuning on train inner folds only, a single test evaluation with group-bootstrap CIs. Decisions and status: `notebooks/rebuild.md`.
 - Before any Kaggle run, audit the whole pipeline feeding it (splits and leakage, preprocessing parity, evaluation protocol, labels, consumers) and fix known issues first; never launch or keep running a kernel a known issue would invalidate. State the expected cost (GPU quota about 30 h/week; CPU kernels spend none) and why the results will be final before pushing.
 - Fetched Kaggle outputs are untrusted: read them with `python3 -I` in their own directory and never unpickle them during analysis.
 

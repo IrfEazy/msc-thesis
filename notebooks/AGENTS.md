@@ -1,7 +1,7 @@
 # Notebooks
 
 ## Pipeline order (inferred from names and imports)
-- Rebuilt pipeline: `Train-Test split` -> `Embeddings` -> `filter` -> Two-Step (`categorisation`, one notebook, five levels) / One-Step (the same notebook, level `one step`; `MLC_Notebook.ipynb` was superseded and deleted, history in git) -> `SystemLabelAssignment` (locked system evaluation); status and remaining work in `rebuild.md`.
+- Rebuilt pipeline: `Train-Test split` -> `Embeddings` -> `filter` -> Two-Step (`categorisation`, one notebook, five levels) / One-Step (the same notebook, level `one step`; `MLC_Notebook.ipynb` was superseded and deleted, history in git) -> `SystemLabelAssignment` (locked system evaluation); decisions and status in `rebuild.md`.
 - `categorisation` is built on the `MLC` package.
 - The legacy `MultiLabelClassification*` notebooks and the modules only they used were deleted; they are in git history (last commit 791d9dfadd6e8810cf25973f3262d34bfafc7a1e).
 
