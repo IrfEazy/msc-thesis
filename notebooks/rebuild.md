@@ -8,7 +8,7 @@ Goal set by the human (2026-11-01): recreate the system exactly as the thesis me
 - PSt `pruning_value` (p) is a hyperparameter to tune, not a constant. MBR uses the robust out-of-fold variant (`cv=5`).
 - Staged notebooks run as chained, checkpointed CPU kernels. Re-running everything is fine; new outputs overwrite the old ones.
 - All outputs produced before this rebuild (old filter, MLCGeneral, MLCCS, MLC_Notebook runs in `kaggle-runs.md`) are invalid for the thesis: independent per-notebook splits leaked duplicates (8,917 rows, 41.7%, belong to multi-row groups), the filter was tuned on test, Cotov was scored with the wrong model, preprocessing differed between stages.
-- The original group-3 models and inputs (`AGENTS.md`, lost-inputs bullet) are not part of the rebuild; the rebuilt Two-Step and One-Step systems replace them.
+- The original group-3 models and inputs (declared lost on 2026-10-29; possibly on another machine, not retrievable here) are not part of the rebuild; the rebuilt Two-Step and One-Step systems replace them.
 
 ## Lessons for staged Kaggle runs
 - One-fold local timings underestimate the Kaggle runtime (Two-Step general transformer: about 1.6 h per fold locally, so about 8 h per shard, but the shards needed more than 9.7 h). Treat any shard estimated above about 60% of the 10 h effective budget (`CHECKPOINT_BUDGET_HOURS` 11 minus 60 min margin) as needing a split or a continuation shard (same env, previous shard in `kernels` and `CHECKPOINT_INPUTS`; the assemble lists both).

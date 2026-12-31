@@ -7,7 +7,7 @@ This repository contains the code and LaTeX sources of the MSc thesis *Multi-Lab
 ## Approach
 
 1. **Filtering**: a binary classifier keeps only cybersecurity-relevant tweets. Logistic Regression, Naive Bayes, Random Forest and XGBoost are compared.
-2. **Hierarchical multi-label classification**: the relevant tweets are classified per category level: the base notebook (`MultiLabelClassification.ipynb`) plus one notebook per sub-category level (Computer, ComputerNetworking, ComputerSecurity, Hardware, OperatingSystems, Software). The `MLC` package implements the multi-label classifiers: BR, CC, CDN, CLR, HOMER, LP, MBR, PSt and RAkEL.
+2. **Hierarchical multi-label classification**: the relevant tweets are classified per category level (`notebooks/categorisation.ipynb`). The `MLC` package implements the multi-label classifiers: BR, CC, CDN, CLR, HOMER, LP, MBR, PSt and RAkEL.
 3. **Text representations**: static GloVe embeddings are compared with context-aware encoders (DistilRoBERTa, SBERT and the cybersecurity-specific ATT&CK-BERT).
 
 Pipeline order and notebook details: [notebooks/AGENTS.md](notebooks/AGENTS.md).
@@ -15,11 +15,10 @@ Pipeline order and notebook details: [notebooks/AGENTS.md](notebooks/AGENTS.md).
 ## Repository layout
 
 - `MLC/` - multi-label classifier package (not installed by `uv sync`); see [MLC/AGENTS.md](MLC/AGENTS.md).
-- `notebooks/` - pipeline notebooks and `notebooks/utils.py`; see [notebooks/AGENTS.md](notebooks/AGENTS.md).
+- `notebooks/` - pipeline notebooks and their modules; see [notebooks/AGENTS.md](notebooks/AGENTS.md).
 - `scripts/` - notebook runner (`run_notebooks.py`), Kaggle bundle generator (`kaggle_bundle.py`) and Kaggle requirements export (`export_kaggle_requirements.py`); see [scripts/AGENTS.md](scripts/AGENTS.md).
 - `thesis/` - LaTeX thesis sources; see [thesis/AGENTS.md](thesis/AGENTS.md).
 - `device.py` - XGBoost device selection (`COMPUTE_DEVICE`).
-- `utils.py`, `preprocess_functions.py` - root helper modules.
 - `experiments.toml` - declarative manifest of notebooks, environment, inputs and Kaggle targets.
 - `data/`, `models/`, `embedders/` - local-only data, models and embedders (see below).
 
@@ -47,7 +46,7 @@ GPU experiments run on Kaggle, not with `uv sync`. `scripts/kaggle_bundle.py` bu
 
 The following are gitignored and are not part of a clone: `data/`, `models/`, `mappings/`, `embedders/`, `img/`, `docs/`, `.env` and `.conda/`. Some notebooks read data, model and embedder paths from the untracked `.env` (see [notebooks/AGENTS.md](notebooks/AGENTS.md)). Never commit `.env`.
 
-The Cotov (NistPosts) dataset is unrecoverable. The sections that depend on it print a `BLOCKED:` line and are skipped; the notebook runner reports them as blocked.
+The Cotov (NistPosts) dataset is unrecoverable. The sections that depend on it print a `BLOCKED:` line and are skipped; the notebook runner reports such a run as `passed-with-blocked`.
 
 ## License
 

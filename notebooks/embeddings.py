@@ -9,10 +9,9 @@ Project values (embedder names, dimensions, env var names, encode options, toler
 ``embedders.toml``; the paths and hub ids come from the environment variables it names.
 
 GloVe: the embedding of a text is the SUM of the vectors of its lowercased tokens, tokens being
-``re.findall(r"\\w+|[<escaped punctuation>]", text)`` on the preprocessed text (the tokenisation of
-``notebooks.utils.preprocess_texts``). Out-of-vocabulary tokens are ignored; a text without any
-known token (including the empty text) maps to the zero vector. Sums are accumulated in float64
-and stored as float32.
+``re.findall(r"\\w+|[<escaped punctuation>]", text)`` on the preprocessed text. Out-of-vocabulary
+tokens are ignored; a text without any known token (including the empty text) maps to the zero
+vector. Sums are accumulated in float64 and stored as float32.
 
 Sentence transformers: the preprocessed text is encoded as is with the options of the config
 (an empty text is encoded as the empty string).

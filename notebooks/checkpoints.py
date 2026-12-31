@@ -3,7 +3,7 @@
 Generic helper (stdlib + numpy only); it knows nothing about notebooks,
 methods or datasets.  Typical use in a notebook shard::
 
-    ident = make_identity(code_paths={"utils": "notebooks/utils.py"},
+    ident = make_identity(code_paths={"splits": "notebooks/splits.py"},
                           data_paths={"train": train_csv}, config=CFG,
                           modules=["sklearn", "numpy"])
     store = Store.from_env(ident)          # CHECKPOINT_DIR + CHECKPOINT_INPUTS
