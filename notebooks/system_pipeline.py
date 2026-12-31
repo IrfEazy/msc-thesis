@@ -217,6 +217,7 @@ class TestRows:
     row_ids: List[str]
     groups: List[str]
     cols: Dict[str, str]
+    texts_sha256: str  # raw texts of ALL corpus rows (train and test)
 
 
 def load_test_rows(s: Settings) -> TestRows:
@@ -232,7 +233,9 @@ def load_test_rows(s: Settings) -> TestRows:
     m = manifest.set_index(manifest["row_id"].astype(str))
     if not (m.loc[ids, "split"] == "test").all():
         raise SystemPipelineError("a row of the test file is not a test row in the manifest")
-    return TestRows(test_df.reset_index(drop=True), ids, m.loc[ids, "group"].astype(str).tolist(), cols)
+    from notebooks import embeddings as em
+    sha = em.texts_sha256(full[cols["id"]].astype(str).tolist(), full[cols["text"]].tolist())
+    return TestRows(test_df.reset_index(drop=True), ids, m.loc[ids, "group"].astype(str).tolist(), cols, sha)
 
 
 # --------------------------------------------------------------------------- systems
@@ -405,7 +408,8 @@ def run(s: Settings, cfg: Mapping, *, features_factory: Optional[Callable] = Non
         log(f"BLOCKED: {blocked}")
 
     ids = rows.row_ids
-    f2, f1 = ff(two, s, "corpus", ids), ff(one, s, "corpus", ids)
+    kw = {"expected_texts_sha256": rows.texts_sha256}
+    f2, f1 = ff(two, s, "corpus", ids, **kw), ff(one, s, "corpus", ids, **kw)
     results = {"two_step": two.predict(ids, f2), "one_step": one.predict(ids, f1)}
     o2 = se.oracle_inputs(two, ids, f2, wls, relevant, rows.groups, t)
     o1 = se.oracle_inputs(one, ids, f1, wls, relevant, rows.groups, t)

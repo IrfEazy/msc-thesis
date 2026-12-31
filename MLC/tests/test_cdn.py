@@ -1,6 +1,7 @@
 import unittest
 
 import numpy
+from sklearn.svm import LinearSVC
 
 from MLC._base import positive_score
 
@@ -88,6 +89,11 @@ class CDNTests(unittest.TestCase):
         X, Y = make_data(0)
         r = CDNClassifier(n_iterations=10, burn_in=5, random_state=0).fit(X, Y).evaluate(X, Y)
         self.assertEqual(set(r), {"accuracy", "hamming_loss", "report"})
+
+    def test_margin_only_base_is_rejected(self):
+        X, Y = make_data(0)
+        with self.assertRaisesRegex(TypeError, "predict_proba"):
+            CDNClassifier(LinearSVC()).fit(X, Y)
 
 
 if __name__ == "__main__":

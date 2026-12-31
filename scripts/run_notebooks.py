@@ -15,6 +15,7 @@ import subprocess
 import sys
 import time
 import tomllib
+import uuid
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -91,48 +92,68 @@ def lock_hash():
 # ---------------------------------------------------------------- prepare
 
 def safe_extract(zip_path, dest):
-    """Extract without overwriting existing files or escaping dest."""
+    """Add the members missing under dest, never overwriting or escaping it.
+
+    A present file must have the recorded size. Every member is checked before
+    anything is written."""
     dest = dest.resolve()
-    dest.mkdir(parents=True, exist_ok=True)
-    extracted = 0
     with zipfile.ZipFile(zip_path) as zf:
-        members = zf.infolist()
-        for info in members:  # validate everything before extracting anything
+        files, dirs = {}, {dest}
+        for info in zf.infolist():
             target = (dest / info.filename).resolve()
-            if target != dest and dest not in target.parents:
-                raise ValueError(f"unsafe path in {zip_path}: {info.filename}")
-        for info in members:
-            target = (dest / info.filename).resolve()
+            if dest not in target.parents and not (info.is_dir() and target == dest):
+                raise ValueError(f"unsafe path or symlink leaving {dest}: {info.filename}")
+            dirs.update(p for p in target.parents if p == dest or dest in p.parents)
             if info.is_dir():
-                target.mkdir(parents=True, exist_ok=True)
-                continue
-            if target.exists():
-                continue
-            target.parent.mkdir(parents=True, exist_ok=True)
-            with zf.open(info) as src, open(target, "xb") as out:
-                while chunk := src.read(1 << 20):
-                    out.write(chunk)
-            extracted += 1
-    return extracted
+                dirs.add(target)
+            elif target in files:
+                raise ValueError(f"duplicate target in {zip_path}: {info.filename}")
+            else:
+                files[target] = info
+        for d in sorted(dirs):
+            if d in files or (d.exists() and not d.is_dir()):
+                raise ValueError(f"not a directory: {d}")
+        missing = []
+        for target, info in files.items():
+            if not target.exists():
+                missing.append((target, info))
+            elif not target.is_file():
+                raise ValueError(f"not a file: {target}")
+            elif target.stat().st_size != info.file_size:
+                raise ValueError(f"size differs from the archive: {target} (move it away and rerun --prepare)")
+        for d in sorted(dirs):
+            d.mkdir(parents=True, exist_ok=True)
+        for target, info in missing:
+            tmp = target.with_name(f".{uuid.uuid4().hex}.tmp")
+            try:
+                with zf.open(info) as src, open(tmp, "xb") as out:
+                    while chunk := src.read(1 << 20):
+                        out.write(chunk)
+                # shortcut: needs hard links (fails loudly without), revisit if data/ moves to such a filesystem
+                os.link(tmp, target)  # unlike rename, never replaces an existing file
+            finally:
+                tmp.unlink(missing_ok=True)
+    return len(missing)
 
 
 def prepare(manifest):
     ok = True
     for arc in manifest["archives"]:
         zip_path, dest = resolve_path(arc["path"], ""), resolve_path(arc["dest"], "")
-        if dest.is_dir() and any(dest.iterdir()):
-            print(f"prepare: {arc['dest']} already present, skipped")
-        elif not zip_path.is_file():
-            print(f"prepare: BLOCKED: archive {arc['path']} not found")
-            ok = False
-        else:
+        if zip_path.is_file():
             try:
                 n = safe_extract(zip_path, dest)
             except (ValueError, zipfile.BadZipFile, OSError) as exc:
                 print(f"prepare: FAILED: {arc['path']}: {exc}")
                 ok = False
                 continue
-            print(f"prepare: extracted {n} files from {arc['path']} to {arc['dest']}")
+            print(f"prepare: extracted {n} files from {arc['path']} to {arc['dest']}" if n else
+                  f"prepare: {arc['dest']} already present (names and sizes match {arc['path']}), skipped")
+        elif dest.is_dir() and any(dest.iterdir()):
+            print(f"prepare: {arc['dest']} already present, skipped (not verified: archive {arc['path']} not found)")
+        else:
+            print(f"prepare: BLOCKED: archive {arc['path']} not found")
+            ok = False
     return ok
 
 
@@ -298,7 +319,7 @@ def main(argv=None):
     ap.add_argument("--manifest", default=str(DEFAULT_MANIFEST))
     ap.add_argument("--list", action="store_true", help="list manifest notebooks and exit")
     ap.add_argument("--prepare", action="store_true",
-                    help="extract missing archives; alone it does not run notebooks")
+                    help="extract missing archive files; alone it does not run notebooks")
     ap.add_argument("--target", choices=ALLOWED_TARGETS, default=None)
     ap.add_argument("--only", action="append", default=[], metavar="NAME")
     ap.add_argument("--out", default=None)
