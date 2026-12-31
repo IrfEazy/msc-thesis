@@ -1,6 +1,6 @@
 # MLC package
 
-Scikit-learn style multi-label classifiers. `setup.py` declares numpy, scikit-learn and scipy (scipy is imported by HOMER; tqdm and typing_extensions are not imported anywhere).
+Scikit-learn style multi-label classifiers. `setup.py` declares numpy, scikit-learn and scipy (scipy is imported by HOMER).
 
 ## Installation
 - In this repository nothing is installed: `MLC` is imported from the repo root.
