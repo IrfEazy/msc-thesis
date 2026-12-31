@@ -1,0 +1,31 @@
+name: tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  OMP_NUM_THREADS: "1"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked
+      - name: MLC tests
+        run: uv run --locked python -m unittest discover -s MLC/tests -t .
+      - name: notebooks tests
+        run: uv run --locked python -m unittest discover -s notebooks/tests -t .
+      - name: scripts tests
+        run: uv run --locked python -m unittest discover -s scripts/tests -t .
+      - name: scripts doctest
+        run: uv run --locked python -m doctest scripts/kaggle_bundle.py
