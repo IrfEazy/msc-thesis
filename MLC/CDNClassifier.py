@@ -2,12 +2,12 @@ import numpy
 from numpy.typing import ArrayLike
 from sklearn.base import BaseEstimator, ClassifierMixin
 
-from ._base import fit_binary, positive_score, require_probability, resolve_estimator
+from ._base import MultilabelClassifierMixin, fit_binary, positive_score, require_probability, resolve_estimator
 from .functions import assess
 from .preconditions import check_same_rows, check_binary_matrices
 
 
-class CDNClassifier(BaseEstimator, ClassifierMixin):
+class CDNClassifier(MultilabelClassifierMixin, BaseEstimator):
     """Conditional Dependency Network (Guo & Gu 2011), inference by Gibbs sampling.
 
     One model per label is trained on ``[X, other true labels]``. Prediction

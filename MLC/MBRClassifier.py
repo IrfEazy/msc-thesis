@@ -3,12 +3,12 @@ from numpy.typing import ArrayLike
 from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.model_selection import KFold, StratifiedKFold
 
-from ._base import binary_predict, fit_binary, positive_score, resolve_estimator
+from ._base import MultilabelClassifierMixin, binary_predict, fit_binary, positive_score, resolve_estimator
 from .functions import assess
 from .preconditions import check_same_rows, check_binary_matrices
 
 
-class MBRClassifier(BaseEstimator, ClassifierMixin):
+class MBRClassifier(MultilabelClassifierMixin, BaseEstimator):
     """Meta Binary Relevance / 2BR (Bogatinovski et al. 2022).
 
     Stage 1 is BR on X. Stage 2 is BR on ``[X, F]`` where F are the stage-1

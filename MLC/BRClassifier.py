@@ -2,12 +2,12 @@ import numpy
 from numpy.typing import ArrayLike
 from sklearn.base import BaseEstimator, ClassifierMixin
 
-from ._base import fit_binary, positive_score, resolve_estimator
+from ._base import MultilabelClassifierMixin, fit_binary, positive_score, resolve_estimator
 from .functions import assess
 from .preconditions import check_same_rows, check_binary_matrices
 
 
-class BRClassifier(BaseEstimator, ClassifierMixin):
+class BRClassifier(MultilabelClassifierMixin, BaseEstimator):
     """Binary Relevance: one independent binary classifier per label
     (Zhang & Zhou 2014, Fig. 3).
 

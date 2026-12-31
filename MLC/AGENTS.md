@@ -2,6 +2,11 @@
 
 Scikit-learn style multi-label classifiers. `setup.py` declares numpy, scikit-learn and scipy (scipy is imported by HOMER; tqdm and typing_extensions are not imported anywhere).
 
+## Installation
+- In this repository nothing is installed: `MLC` is imported from the repo root.
+- To install it into another environment, run from the repo root `d=$(mktemp -d) && cp -r MLC "$d/MLC" && uv pip install --python <env>/bin/python "$d/MLC"`. Build from the copy: an in-tree build leaves `MLC/build/lib/*.py`, which the Kaggle bundle and the `MLC/*.py` globs would pick up.
+- `setup.py` maps this directory to the package `MLC` and keeps `setup.py` and `tests/` out of the wheel; a new subpackage must be added to its `packages`.
+
 ## Classifiers
 - `__init__.__all__` exports 9: BR, CLR, CC, LP, PSt, CDN, MBR, RAkEL, HOMER (each `<Name>Classifier`, file `<Name>Classifier.py`).
 - BR, CC, CLR, LP, RAkEL follow Zhang & Zhou 2014 (pseudocode); PSt, MBR/2BR, HOMER, CDN follow the descriptions in Bogatinovski et al. 2022 (PSt: Read et al. 2008; HOMER: Tsoumakas et al. 2008; CDN: Guo & Gu 2011).
@@ -16,7 +21,7 @@ Scikit-learn style multi-label classifiers. `setup.py` declares numpy, scikit-le
 - CDN: one model per label on `[X, other true labels]`; Gibbs sampling where each sweep visits every label once in a fresh random order, `n_iterations=100`, `burn_in=50` (`0 <= burn_in < n_iterations` is validated), marginals averaged after burn-in.
 
 ## Interface convention (no abstract base class)
-- Subclass `BaseEstimator` and `ClassifierMixin`; `base_estimator` is the first positional argument and defaults to `None`, which builds a fresh `LogisticRegression(max_iter=1000)` (`_base.resolve_estimator`); no default instance is shared.
+- Subclass `_base.MultilabelClassifierMixin` (a `ClassifierMixin` whose `classes_` property, needed by sklearn scorers, reads `n_labels_`) and `BaseEstimator`, in this order (otherwise `sklearn.base.is_classifier` is False); `base_estimator` is the first positional argument and defaults to `None`, which builds a fresh `LogisticRegression(max_iter=1000)` (`_base.resolve_estimator`); no default instance is shared.
 - `fit(X, Y)` decorated with `@check_same_rows("X", "Y")` and `@check_binary_matrices("Y")`; returns self. Fitted attributes (trailing underscore, e.g. `estimators_`, `n_labels_`) exist only after `fit`.
 - `predict` returns an int 0/1 matrix `(n_samples, n_labels)` in label order. `predict_proba` returns continuous scores of the same shape, not calibrated probabilities in general; CLR, RAkEL (vote fractions), CDN (Gibbs marginals) and HOMER (pruned top-down scores, 0 for pruned labels) are scores of that kind.
 - `evaluate(X, Y)` returns `functions.assess(Y, predict(X), predict_proba(X))`, so AUC comes from the scores.
